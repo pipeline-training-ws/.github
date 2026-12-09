@@ -50,6 +50,57 @@ flowchart LR
 
 **Why this shape:** platform teams change pipeline behavior once in `shared-library` (or ship a new `template-catalog` entry) and every consuming repo picks it up on next run — without editing dozens of individual Jenkinsfiles. Application teams only ever touch their own marker file and parameters.
 
+
+## CI component diagram
+
+Sources: `CI-Component-diagram.png`, `CI-Component.svg`
+
+```mermaid
+flowchart TD
+    subgraph SL["< REPOSITORY > ci-shared-lib"]
+        sl1["vars/init<br/>vars/global_function<br/>vars/pipeline<br/>resources/global"]
+    end
+
+    subgraph TPL["< REPOSITORY > ci-templates"]
+        tpl1["templates/.../Jenkinsfile"]
+    end
+    tplnote>"Orchestrates Pipeline Templates<br/>and instance parameters"]
+    tpl1 -.- tplnote
+
+    PTC["Pipeline-Template-Catalog"]
+    MB["MB-Pipeline"]
+    ORG["Organisation Folder"]
+
+    subgraph APP["App-Repo"]
+        app1["ci-config.yaml<br/>src/.....<br/>build-file"]
+    end
+
+    PTC -.- ptcnote>"CI Job<br/>PT Catalog Instance parameters<br/>creates MB Pipeline"]
+    MB -.- mbnote>"CI Job<br/>Custom Marker Files<br/>scan and manages Jobs for each branch"]
+    ORG -.- orgnote>"CI Job<br/>Custom Marker Files<br/>scan and manages Jobs for each repositories/branches"]
+
+    PTC -->|"custom-marker-reference (2)"| tpl1
+    MB -->|"custom-marker-reference (2)"| tpl1
+    ORG -->|"custom-marker-reference (2)"| tpl1
+
+    tpl1 -->|"uses global functions / ref pipeline (3)"| sl1
+
+    PTC -->|"scan-branches (1)"| app1
+    MB -->|"scan-branches (1)"| app1
+    ORG -->|"scan-repos/branches (1)"| app1
+
+    sl1 -->|"read-properties (5)"| app1
+```
+
+Legend (from the source image):
+
+1. A Multibranch Pipeline scans a GitHub repository for branches and creates a Pipeline job for each branch or PR. An Organisation Pipeline Folder scans a GitHub organization for repositories and creates Multibranch Pipeline jobs for each repository. A Pipeline Template Catalog can manage only Multibranch and normal Pipelines.
+2. A custom marker file is read from the branch to reference a specific template.
+3. The domain-specific shared library contains the Pipeline template to be executed. It also contains specific logic (per team, business unit or build technology).
+4. The common shared library holds global resources and common functions, and contains the Pipeline template to be executed. It is shared across all Pipelines and templates. (Note 4 appears in the legend but is not placed on the diagram.)
+5. `ci-config.yaml` (template properties) is read per branch and can inject properties into the Pipeline template.
+
+
 ---
 
 ### Comparison: Scripted vs. Declarative Jenkins Pipelines
