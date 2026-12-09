@@ -66,6 +66,8 @@ Legend (from the source image):
 5. `ci-config.yaml` (template properties) is read per branch and can inject properties into the Pipeline template.
 
 
+![CI-Pipeline-workflow.png](CI-Pipeline-workflow.png) 
+
 ---
 
 ### Comparison: Scripted vs. Declarative Jenkins Pipelines
