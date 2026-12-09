@@ -66,6 +66,35 @@ Legend (from the source image):
 5. `ci-config.yaml` (template properties) is read per branch and can inject properties into the Pipeline template.
 
 
+## Custom marker files
+
+Source: `CI-Diagramms-CustomMarkerFiles.svg`
+
+```mermaid
+flowchart LR
+    subgraph CTRL["CI Controllers"]
+        direction TB
+        m1["Build-Maven-App 1<br/>main branch / feature branch<br/>custom marker file"]
+        m2["Build-Maven-App N<br/>main branch / feature branch<br/>custom marker file"]
+        g1["Build-Golang-App 1<br/>main branch / feature branch<br/>custom marker file"]
+        g2["Build-Golang-App N<br/>main branch / feature branch<br/>custom marker file"]
+    end
+
+    subgraph GH["GitHub Organisation SHARED SERVCE"]
+        direction TB
+        tpl["CI Templates Repository<br/>template/maven/Jenkinsfile<br/>template/golang/Jenkinsfile"]
+        gsl["Repo Global SharedLib"]
+        tpl -.- gsl
+    end
+
+    m1 -->|"templates/maven/Jenkinsfile"| tpl
+    m2 -->|"templates/maven/Jenkinsfile"| tpl
+    g1 -->|"templates/golang/Jenkinsfile"| tpl
+    g2 -->|"templates/golang/Jenkinsfile"| tpl
+```
+
+## Sample Pipeline flow
+
 ![CI-Pipeline-workflow.png](CI-Pipeline-workflow.png) 
 
 ---
