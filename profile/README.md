@@ -20,41 +20,6 @@ This organization hosts the sample repositories for a **CloudBees CI / Jenkins P
 
 ## High-Level Templating Approach
 
-The training's core idea: application repos stay tiny (a marker file + a one-line Jenkinsfile), while all real pipeline logic and governance live centrally in the Shared Library and Template Catalog.
-
-```mermaid
-flowchart LR
-    subgraph App["sample-app-helloWorld (or any app repo)"]
-        Marker["ci-config.yaml\n(marker file / parameters)"]
-        AppJenkinsfile["Jenkinsfile\n(loads Shared Library,\ndelegates to a template)"]
-    end
-
-    subgraph Catalog["template-catalog"]
-        CatalogYaml["catalog.yaml"]
-        Template["Pipeline Template\n(template.yaml + Jenkinsfile)"]
-        CatalogYaml --> Template
-    end
-
-    subgraph Lib["shared-library"]
-        Vars["vars/*.groovy\n(global steps)"]
-        PodTemplates["resources/podtemplates\n(Kubernetes agents)"]
-    end
-
-    Marker -- "supplies parameters" --> AppJenkinsfile
-    AppJenkinsfile -- "@Library('shared-library') _" --> Vars
-    AppJenkinsfile -. "or: selects a template via\nmarker file / MultiBranch / Org Folder" .-> Template
-    Template -- "@Library('shared-library') _" --> Vars
-    Vars --> PodTemplates
-    Vars --> Stages["Pipeline Stages\n(build, test, publish, deploy)"]
-```
-
-**Why this shape:** platform teams change pipeline behavior once in `shared-library` (or ship a new `template-catalog` entry) and every consuming repo picks it up on next run — without editing dozens of individual Jenkinsfiles. Application teams only ever touch their own marker file and parameters.
-
-
-## CI component diagram
-
-Sources: `CI-Component-diagram.png`, `CI-Component.svg`
-
 ```mermaid
 flowchart TD
     subgraph SL["< REPOSITORY > ci-shared-lib"]
